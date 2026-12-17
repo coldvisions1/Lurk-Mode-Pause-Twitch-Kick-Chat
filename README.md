@@ -1,8 +1,25 @@
 # Lurk Mode: Pause Twitch & Kick Chat
 
-Self-ban on sending messages in Twitch and Kick chat. Perfect if you're tired of talking and just want to enjoy the stream in peace.
+**English** | [Русский](#русский)
 
-A Google Chrome extension that keeps you from posting in **Twitch** and **Kick** chat until you allow it again. While the block is on, chat is read-only: on Twitch it connects **anonymously** (as `justinfan…`), and on Kick outgoing message-sending requests are blocked.
+**Name:** Lurk Mode: Pause Chat on Twitch & Kick
+
+**Short description:** Self-ban from sending messages in Twitch and Kick chats. Perfect when you're tired of chatting and just want to watch a stream in peace.
+
+**Full description:**
+
+If you're tired and want a break from chatting on Twitch or Kick, this extension is perfect for you.
+
+Sometimes you just want to relax with your favorite stream in the background, but you feel the urge to jump into a chat argument or say something you might regret. This extension blocks the chat input box on Twitch and Kick, helping you take a breather and switch to a peaceful lurk mode.
+
+**How it works:**
+
+- **One-click activation:** Turn on the block whenever you feel like taking a break from chat.
+- **No accidental messages:** The input box is locked, saving you from impulsive comments and arguments.
+- **Dual-platform support:** Works seamlessly on both Twitch and Kick.
+- **Full focus on content:** You can still read the chat, so you won't miss anything, without wasting energy on typing.
+
+Enjoy watching streams and save your nerves!
 
 The interface is available in **English** (default) and **Russian** — switch languages with the small flag buttons under the footer in the popup or in the settings window on Twitch and Kick. The choice is saved and synced across the popup, both modals and all tabs.
 
@@ -85,3 +102,36 @@ The same script runs in GitHub Actions (`.github/workflows/build.yml`):
 - Twitch and Kick markup can change: input field, panel, send button and menu lookups use fallback selectors (Twitch: `.chat-wysiwyg-input-box`, `.chat-input__textarea`, `[data-a-target="chat-send-button"]`, etc.; Kick: `#chat-input-wrapper`, `[data-testid="chat-input"]`, `#send-message-button`, `#chatroom-messages`, both avatar-menu variants).
 - On Kick, "anonymous mode" means reading chat without being able to send: your Kick account stays in the UI, but outgoing messages don't go out.
 - The chat notice exists only locally: it's never sent to Twitch or Kick and is invisible to other viewers.
+
+---
+
+# Русский
+
+**Название:** Lurk Mode: Пауза в чате Twitch и Kick
+
+**Короткое описание:** Самозапрет на сообщения в чате Twitch и Kick. Идеально, если устал от общения и хочешь просто спокойно посмотреть стрим.
+
+**Полное описание:**
+
+Если ты устал и хочешь отдохнуть от общения на Twitch или Kick, это расширение отлично тебе подойдет.
+
+Иногда хочется просто расслабиться на фоне любимого стрима, но рука сама тянется ввязаться в спор в чате или написать лишнее. Расширение блокирует поле ввода сообщений на Twitch и Kick, помогая тебе взять паузу и перейти в спокойный режим зрителя (lurk mode).
+
+**Как это работает:**
+
+- **Включается в один клик:** активируй блокировку, когда чувствуешь, что пора отдохнуть от чата.
+- **Никаких случайных сообщений:** поле ввода блокируется, спасая от импульсивных комментариев и ссор.
+- **Поддержка двух платформ:** работает одновременно на Twitch и Kick.
+- **Полный фокус на контенте:** ты по-прежнему видишь чат, но больше не тратишь энергию на переписки.
+
+Смотри стримы с удовольствием и береги нервы!
+
+## Установка
+
+1. Скачай [`dist/lurk-mode-v1.0.zip`](dist/lurk-mode-v1.0.zip) или ZIP со страницы [Releases](../../releases/latest).
+2. Распакуй архив в любую папку.
+3. Открой `chrome://extensions/` и включи **Режим разработчика**.
+4. Нажми **Загрузить распакованное расширение** и выбери папку, где лежит `manifest.json`.
+5. Открой или обнови вкладку `twitch.tv` или `kick.com`.
+
+Интерфейс расширения работает на русском и английском: язык переключается кнопками **rus** / **eng** под футером в попапе и в окне настроек. Состояние блокировки общее для Twitch и Kick и синхронизируется между всеми вкладками.
