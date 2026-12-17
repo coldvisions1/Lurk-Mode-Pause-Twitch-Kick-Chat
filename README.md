@@ -1,6 +1,14 @@
+<p align="center">
+  <img src="screenshots/icon-128.png" width="96" height="96" alt="Lurk Mode icon">
+</p>
+
 # Lurk Mode: Pause Twitch & Kick Chat
 
 **English** | [Русский](#русский)
+
+<p align="center">
+  <img src="screenshots/promo-1400x560.png" width="100%" alt="Lurk Mode — stop typing, just watch. Chat pause for Twitch and Kick">
+</p>
 
 Lurk Mode: Pause Chat on Twitch & Kick
 
@@ -19,6 +27,17 @@ Sometimes you just want to relax with your favorite stream in the background, bu
 Enjoy watching streams and save your nerves!
 
 The interface is available in **English** (default) and **Russian** — switch languages with the small flag buttons under the footer in the popup or in the settings window on Twitch and Kick. The choice is saved and synced across the popup, both modals and all tabs.
+
+## Screenshots
+
+| Twitch | Kick |
+| :---: | :---: |
+| [![Take a break from Twitch chat](screenshots/twitch.png)](screenshots/twitch.png) | [![Works on Kick too](screenshots/kick.png)](screenshots/kick.png) |
+| [![Settings right where you chat](screenshots/settings-menu.png)](screenshots/settings-menu.png) | [![No more messages you'll regret](screenshots/blocked-chat.png)](screenshots/blocked-chat.png) |
+
+<p align="center">
+  <img src="screenshots/promo-440x280.png" width="440" alt="Lurk Mode — chat pause for Twitch and Kick">
+</p>
 
 ## Features
 
@@ -88,6 +107,7 @@ The same script runs in GitHub Actions (`.github/workflows/build.yml`):
 | `popup.html` / `popup.css` / `popup.js` | Extension popup |
 | `background.js` | Service worker: `OFF` badge on the icon, localized toolbar tooltip |
 | `icons/` | Icons 16/32/48/128 px |
+| `screenshots/` | Promo images and screenshots used in this README and store listings |
 | `build.ps1` | Build script: validates `manifest.json` references and packs the runtime files into `dist/lurk-mode-v<version>.zip` |
 | `.github/workflows/build.yml` | GitHub Actions: builds the ZIP artifact on push/PR and publishes a GitHub Release on `v*` tags |
 | `dist/lurk-mode-v1.0.zip` | Prebuilt extension package ready to unpack and load in Chrome |
