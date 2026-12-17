@@ -1,0 +1,87 @@
+# Lurk Mode: Pause Twitch & Kick Chat
+
+Self-ban on sending messages in Twitch and Kick chat. Perfect if you're tired of talking and just want to enjoy the stream in peace.
+
+A Google Chrome extension that keeps you from posting in **Twitch** and **Kick** chat until you allow it again. While the block is on, chat is read-only: on Twitch it connects **anonymously** (as `justinfan…`), and on Kick outgoing message-sending requests are blocked.
+
+The interface is available in **English** (default) and **Russian** — switch languages with the small flag buttons under the footer in the popup or in the settings window on Twitch and Kick. The choice is saved and synced across the popup, both modals and all tabs.
+
+## Features
+
+- **Read-only chat.** The input box is covered by a neat "Chat blocked" overlay, and the send button is hidden — a pulsing lock button takes its place. Typing is blocked on several levels: `inert` on the input panel, interception of keyboard/paste/click events, and blurring the field. On Kick, `fetch`, `XMLHttpRequest`, `navigator.sendBeacon` and `WebSocket.send` are also intercepted: while the block is on, message-sending requests are dropped and never reach Kick's servers.
+- **Lock button right in the input bar.**
+  - When the block is off — a small icon button inside the input box: purple on Twitch, to the left of the Bits/Cheer and emote buttons; green on Kick (`#53fc18`), to the left of the emote button. On Kick the input placeholder is shortened to "Send a mes..." / "Отправить соо..." and truncated with an ellipsis so the button never overlaps the text. Clicking it turns the block on.
+  - When the block is on — a lock pill takes the place of the send button: on Twitch the "Chat" button (bottom right, next to the chat settings gear), on Kick the "Chat" button in the same spot. Clicking it returns to normal mode.
+  On narrow input boxes the overlay label is hidden automatically.
+- **Settings in the avatar menu.** In the account dropdown menu, right after "Settings", a **"Lurk Mode settings"** item appears with a lock icon. It opens the settings window right on the page — with the same status card, "Block" / "Allow" buttons and "Anonymous chat" switch as in the popup. Twitch uses the purple theme, Kick uses a dark-green theme in Kick's brand style. On Kick both avatar-menu variants (Radix DropdownMenu and Popover in the new navigation) are supported. When the block is on, the menu item shows a red dot. The window closes via the close button, a backdrop click or `Esc`. While the avatar menu is open, the overlay and the lock button in the input bar hide so they don't cover Twitch or Kick settings.
+- **Local chat notice.** When the block is turned on or off, a semi-transparent line from the pseudo-user **Lurk Mode** appears in the chat feed (only you can see it) — in the same calm style as the native "Welcome to chat" message:
+  - Twitch: `[Anonymous chat] Block is on — chat is connected anonymously, posting is disabled.` / `[Anonymous chat] Block is off — normal chat mode, you can post again.`
+  - Kick: `[Anonymous chat] Block is on — sending messages is blocked, chat is read-only.` / `[Anonymous chat] Block is off — normal chat mode, you can post again.`
+  With the interface set to Russian, the notices are shown in Russian. On Twitch the notice is rendered by the native chat UI (via a synthetic IRC `PRIVMSG` that is never sent anywhere); on Kick via a synthetic `ChatMessageEvent` push into the realtime channel `chatrooms.<id>.v2`. If native rendering doesn't work, the extension draws the line in the chat DOM itself and removes it once the native line appears.
+- **Extension popup.** A large status card, two "Block" / "Allow" buttons, an anonymous-chat indicator, and language buttons; texts are shared by Twitch and Kick.
+- **Anonymous chat (automatic while blocked).**
+  - Twitch: the chat `WebSocket` is patched before its scripts load: `PASS oauth:…` is replaced with `PASS SCHMOOPIIE`, `NICK …` with `NICK justinfanXXXXX`, and outgoing `PRIVMSG` frames are dropped. Chat stays readable, but you don't appear in the viewer list and can't send messages.
+  - Kick: chat remains readable as usual (guest realtime token), but sending is fully blocked at the request level — the tab works in read-only mode.
+- **Sync.** The state is stored in `chrome.storage.local` (key `chatBlocked`) and shared across all Twitch and Kick tabs, the avatar menu and the popup; changes apply instantly without reloading the page (on Twitch the chat socket reconnects automatically). The interface language is stored in the same storage under `uiLang` (`en` / `ru`).
+- **Icon badge.** While the block is on, the extension icon shows a red `OFF` badge.
+
+## Download and install
+
+**Ready-to-install build:** [`dist/lurk-mode-v1.0.zip`](dist/lurk-mode-v1.0.zip) — or grab the latest ZIP from [Releases](../../releases/latest).
+
+1. Download the ZIP and unpack it into any folder.
+2. Open `chrome://extensions/`.
+3. Enable **Developer mode** (toggle in the top right).
+4. Click **Load unpacked** and select the unpacked folder (the one containing `manifest.json`).
+5. Open or refresh a `twitch.tv` or `kick.com` tab.
+
+The whole source code is in this repository, and `manifest.json` lives in the repository root — so you can also clone the repo (or download its source ZIP) and load it via **Load unpacked** directly, without building anything.
+
+## Build
+
+There is no transpiling step: the extension is plain JavaScript and the build simply packages the runtime files.
+
+```powershell
+pwsh ./build.ps1
+# or on Windows PowerShell 5.1:
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+The script checks that every file referenced by `manifest.json` is included, writes `dist/lurk-mode-v<version>.zip` with `manifest.json` at the archive root, and prints the SHA-256 of the archive.
+
+The same script runs in GitHub Actions (`.github/workflows/build.yml`):
+
+- every push and pull request builds the ZIP and uploads it as the `lurk-mode-extension` workflow artifact;
+- pushing a `v*` tag (for example `git tag v1.0 && git push origin v1.0`) publishes a GitHub Release with the ZIP attached.
+
+## Usage
+
+- Click the lock button in the message input box, open "Lurk Mode settings" in the avatar menu, or click "Block" in the extension popup.
+- To be able to post again — click the green lock, "Allow" in the settings window/popup, or "Allow chat".
+- On Twitch, switching the mode reconnects chat (usually 1–3 seconds); after reconnecting, the notice from Lurk Mode appears in chat. If chat doesn't reconnect on its own — just refresh the page, the state is kept. On Kick everything applies instantly.
+- To change the interface language, click the **rus** or **eng** button under the footer (in the popup or in the settings window on Twitch/Kick). The choice is saved for all tabs.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `manifest.json` | Manifest V3, content script wiring for Twitch and Kick |
+| `i18n.js` | Shared localization dictionary (English / Russian), loaded before every script |
+| `inject.js` | Twitch, MAIN world, `document_start`: `WebSocket` patch for anonymous IRC connection and local chat notices |
+| `content.js` | Twitch, ISOLATED world: overlay, lock button, input blocking, avatar-menu item, settings window, notice fallback, state sync, language switcher |
+| `kick-inject.js` | Kick, MAIN world, `document_start`: message-send blocking (`fetch`, XHR, `sendBeacon`, `WebSocket.send`), realtime socket patch and local chat notices on Kick |
+| `kick-content.js` | Kick, ISOLATED world: overlay and lock button in Kick's green style, input blocking, input placeholder shortening, avatar-menu item, settings window, notice fallback, state sync, language switcher |
+| `popup.html` / `popup.css` / `popup.js` | Extension popup |
+| `background.js` | Service worker: `OFF` badge on the icon, localized toolbar tooltip |
+| `icons/` | Icons 16/32/48/128 px |
+| `build.ps1` | Build script: validates `manifest.json` references and packs the runtime files into `dist/lurk-mode-v<version>.zip` |
+| `.github/workflows/build.yml` | GitHub Actions: builds the ZIP artifact on push/PR and publishes a GitHub Release on `v*` tags |
+| `dist/lurk-mode-v1.0.zip` | Prebuilt extension package ready to unpack and load in Chrome |
+
+## Notes
+
+- Twitch: the extension runs on `https://www.twitch.tv/*` (including popout chat and embedded chat). Kick: on `https://kick.com/*` and `https://www.kick.com/*`.
+- Send blocking on Kick only applies while the block is on and only to message-sending requests: `POST /api/v2/messages/send/{chatroomId}` and `POST https://web.kick.com/api/v1/channels/{channelId}/chat/messages` (including `/reply`). Reading chat, GET requests and other Kick features are untouched.
+- Twitch and Kick markup can change: input field, panel, send button and menu lookups use fallback selectors (Twitch: `.chat-wysiwyg-input-box`, `.chat-input__textarea`, `[data-a-target="chat-send-button"]`, etc.; Kick: `#chat-input-wrapper`, `[data-testid="chat-input"]`, `#send-message-button`, `#chatroom-messages`, both avatar-menu variants).
+- On Kick, "anonymous mode" means reading chat without being able to send: your Kick account stays in the UI, but outgoing messages don't go out.
+- The chat notice exists only locally: it's never sent to Twitch or Kick and is invisible to other viewers.
