@@ -10,14 +10,11 @@
   <img src="screenshots/promo-1400x560.png" width="100%" alt="Lurk Mode — stop typing, just watch. Chat pause for Twitch and Kick">
 </p>
 
-**Name:** Lurk Mode: Pause Chat on Twitch & Kick
+Lurk Mode: Pause Chat on Twitch & Kick
 
-**Short description:** Self-ban from sending messages in Twitch and Kick chats. Perfect when you're tired of chatting and just want to watch a stream in peace.
-
-**Full description:**
+Self-ban from sending messages in Twitch and Kick chats. Perfect when you're tired of chatting and just want to watch a stream in peace.
 
 If you're tired and want a break from chatting on Twitch or Kick, this extension is perfect for you.
-
 Sometimes you just want to relax with your favorite stream in the background, but you feel the urge to jump into a chat argument or say something you might regret. This extension blocks the chat input box on Twitch and Kick, helping you take a breather and switch to a peaceful lurk mode.
 
 **How it works:**
@@ -131,22 +128,15 @@ The same script runs in GitHub Actions (`.github/workflows/build.yml`):
 - On Kick, "anonymous mode" means reading chat without being able to send: your Kick account stays in the UI, but outgoing messages don't go out.
 - The chat notice exists only locally: it's never sent to Twitch or Kick and is invisible to other viewers.
 
-## Credits
-
-- **DeepSeek V4.1 Flash 1214 Free** (OpenCode) — AI assistant: architecture, implementation, localization, testing and documentation.
-
 ---
 
 # Русский
 
-**Название:** Lurk Mode: Пауза в чате Twitch и Kick
+Lurk Mode: Пауза в чате Twitch и Kick
 
-**Короткое описание:** Самозапрет на сообщения в чате Twitch и Kick. Идеально, если устал от общения и хочешь просто спокойно посмотреть стрим.
-
-**Полное описание:**
+Самозапрет на сообщения в чате Twitch и Kick. Идеально, если устал от общения и хочешь просто спокойно посмотреть стрим.
 
 Если ты устал и хочешь отдохнуть от общения на Twitch или Kick, это расширение отлично тебе подойдет.
-
 Иногда хочется просто расслабиться на фоне любимого стрима, но рука сама тянется ввязаться в спор в чате или написать лишнее. Расширение блокирует поле ввода сообщений на Twitch и Kick, помогая тебе взять паузу и перейти в спокойный режим зрителя (lurk mode).
 
 **Как это работает:**
@@ -167,10 +157,6 @@ The same script runs in GitHub Actions (`.github/workflows/build.yml`):
 5. Открой или обнови вкладку `twitch.tv` или `kick.com`.
 
 Интерфейс расширения работает на русском и английском: язык переключается кнопками **rus** / **eng** под футером в попапе и в окне настроек. Состояние блокировки общее для Twitch и Kick и синхронизируется между всеми вкладками.
-
-## Благодарности
-
-- **DeepSeek V4.1 Flash 1214 Free** (OpenCode) — ИИ-ассистент: архитектура, реализация, локализация, тестирование и документация.
 
 ## История изменений
 
