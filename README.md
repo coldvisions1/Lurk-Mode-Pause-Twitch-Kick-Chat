@@ -10,11 +10,14 @@
   <img src="screenshots/promo-1400x560.png" width="100%" alt="Lurk Mode — stop typing, just watch. Chat pause for Twitch and Kick">
 </p>
 
-Lurk Mode: Pause Chat on Twitch & Kick
+**Name:** Lurk Mode: Pause Chat on Twitch & Kick
 
-Self-ban from sending messages in Twitch and Kick chats. Perfect when you're tired of chatting and just want to watch a stream in peace.
+**Short description:** Self-ban from sending messages in Twitch and Kick chats. Perfect when you're tired of chatting and just want to watch a stream in peace.
+
+**Full description:**
 
 If you're tired and want a break from chatting on Twitch or Kick, this extension is perfect for you.
+
 Sometimes you just want to relax with your favorite stream in the background, but you feel the urge to jump into a chat argument or say something you might regret. This extension blocks the chat input box on Twitch and Kick, helping you take a breather and switch to a peaceful lurk mode.
 
 **How it works:**
@@ -46,7 +49,7 @@ The interface is available in **English** (default) and **Russian** — switch l
   - When the block is off — a small icon button inside the input box: purple on Twitch, to the left of the Bits/Cheer and emote buttons; green on Kick (`#53fc18`), to the left of the emote button. On Kick the input placeholder is shortened to "Send a mes..." / "Отправить соо..." and truncated with an ellipsis so the button never overlaps the text. Clicking it turns the block on.
   - When the block is on — a lock pill takes the place of the send button: on Twitch the "Chat" button (bottom right, next to the chat settings gear), on Kick the "Chat" button in the same spot. Clicking it returns to normal mode.
   On narrow input boxes the overlay label is hidden automatically.
-- **Settings in the avatar menu.** In the account dropdown menu, right after "Settings", a **"Lurk Mode settings"** item appears with a lock icon. It opens the settings window right on the page — with the same status card, "Block" / "Allow" buttons and "Anonymous chat" switch as in the popup. Twitch uses the purple theme, Kick uses a dark-green theme in Kick's brand style. On Kick both avatar-menu variants (Radix DropdownMenu and Popover in the new navigation) are supported. When the block is on, the menu item shows a red dot. The window closes via the close button, a backdrop click or `Esc`. While the avatar menu is open, the overlay and the lock button in the input bar hide so they don't cover Twitch or Kick settings.
+- **Settings in the avatar menu.** In the account dropdown menu, right after "Settings", a **"Lurk Mode settings"** item appears with a lock icon. It opens the settings window right on the page — with the same status card, "Block" / "Allow" buttons and "Anonymous chat" switch as in the popup. Twitch uses the purple theme, Kick uses a dark-green theme in Kick's brand style. On Kick both avatar-menu variants (Radix DropdownMenu and Popover in the new navigation) are supported. When the block is on, the menu item shows a red dot. The window closes via the close button, a backdrop click or `Esc`. The overlay and the lock button in the input bar hide only when they would actually cover a Kick surface: while Kick's chat-settings panel (the gear button) or another chat panel / site dialog is open, or when the avatar menu overlaps the input bar (on Twitch the avatar menu always hides them). In Kick's new design the avatar menu opens above the input, so the "Chat blocked" overlay stays visible.
 - **Local chat notice.** When the block is turned on or off, a semi-transparent line from the pseudo-user **Lurk Mode** appears in the chat feed (only you can see it) — in the same calm style as the native "Welcome to chat" message:
   - Twitch: `[Anonymous chat] Block is on — chat is connected anonymously, posting is disabled.` / `[Anonymous chat] Block is off — normal chat mode, you can post again.`
   - Kick: `[Anonymous chat] Block is on — sending messages is blocked, chat is read-only.` / `[Anonymous chat] Block is off — normal chat mode, you can post again.`
@@ -60,7 +63,7 @@ The interface is available in **English** (default) and **Russian** — switch l
 
 ## Download and install
 
-**Ready-to-install build:** [`dist/lurk-mode-v1.0.zip`](dist/lurk-mode-v1.0.zip) — or grab the latest ZIP from [Releases](../../releases/latest).
+**Ready-to-install build:** [`dist/lurk-mode-v1.1.zip`](dist/lurk-mode-v1.1.zip) — or grab the latest ZIP from [Releases](../../releases/latest).
 
 1. Download the ZIP and unpack it into any folder.
 2. Open `chrome://extensions/`.
@@ -85,7 +88,15 @@ The script checks that every file referenced by `manifest.json` is included, wri
 The same script runs in GitHub Actions (`.github/workflows/build.yml`):
 
 - every push and pull request builds the ZIP and uploads it as the `lurk-mode-extension` workflow artifact;
-- pushing a `v*` tag (for example `git tag v1.0 && git push origin v1.0`) publishes a GitHub Release with the ZIP attached.
+- pushing a `v*` tag (for example `git tag v1.1 && git push origin v1.1`) publishes a GitHub Release with the ZIP attached.
+
+## Changelog
+
+### v1.1
+
+- Adapted the Kick integration to Kick's updated chat design: while the block is on, the unlock button now takes the place of the send button at the right edge of the input row instead of sliding off-screen.
+- Clicking the gear (chat settings) or opening another Kick chat panel / site dialog no longer gets covered by the "Chat blocked" overlay — the overlay and lock button hide while those panels are open. In the new Kick design the chat-settings panel is a non-modal `role="dialog"` anchored over the chat footer, which is now detected.
+- The Kick avatar menu no longer makes the overlay disappear: it opens above the input bar and doesn't intersect it, so the overlay and lock button stay visible. They hide only if the open menu actually overlaps the chat input area (for example in a very short window). Tooltips and hover cards don't affect the overlay.
 
 ## Usage
 
@@ -110,7 +121,7 @@ The same script runs in GitHub Actions (`.github/workflows/build.yml`):
 | `screenshots/` | Promo images and screenshots used in this README and store listings |
 | `build.ps1` | Build script: validates `manifest.json` references and packs the runtime files into `dist/lurk-mode-v<version>.zip` |
 | `.github/workflows/build.yml` | GitHub Actions: builds the ZIP artifact on push/PR and publishes a GitHub Release on `v*` tags |
-| `dist/lurk-mode-v1.0.zip` | Prebuilt extension package ready to unpack and load in Chrome |
+| `dist/lurk-mode-v1.1.zip` | Prebuilt extension package ready to unpack and load in Chrome |
 
 ## Notes
 
@@ -120,15 +131,22 @@ The same script runs in GitHub Actions (`.github/workflows/build.yml`):
 - On Kick, "anonymous mode" means reading chat without being able to send: your Kick account stays in the UI, but outgoing messages don't go out.
 - The chat notice exists only locally: it's never sent to Twitch or Kick and is invisible to other viewers.
 
+## Credits
+
+- **DeepSeek V4.1 Flash 1214 Free** (OpenCode) — AI assistant: architecture, implementation, localization, testing and documentation.
+
 ---
 
 # Русский
 
-Lurk Mode: Пауза в чате Twitch и Kick
+**Название:** Lurk Mode: Пауза в чате Twitch и Kick
 
-Самозапрет на сообщения в чате Twitch и Kick. Идеально, если устал от общения и хочешь просто спокойно посмотреть стрим.
+**Короткое описание:** Самозапрет на сообщения в чате Twitch и Kick. Идеально, если устал от общения и хочешь просто спокойно посмотреть стрим.
+
+**Полное описание:**
 
 Если ты устал и хочешь отдохнуть от общения на Twitch или Kick, это расширение отлично тебе подойдет.
+
 Иногда хочется просто расслабиться на фоне любимого стрима, но рука сама тянется ввязаться в спор в чате или написать лишнее. Расширение блокирует поле ввода сообщений на Twitch и Kick, помогая тебе взять паузу и перейти в спокойный режим зрителя (lurk mode).
 
 **Как это работает:**
@@ -142,10 +160,22 @@ Lurk Mode: Пауза в чате Twitch и Kick
 
 ## Установка
 
-1. Скачай [`dist/lurk-mode-v1.0.zip`](dist/lurk-mode-v1.0.zip) или ZIP со страницы [Releases](../../releases/latest).
+1. Скачай [`dist/lurk-mode-v1.1.zip`](dist/lurk-mode-v1.1.zip) или ZIP со страницы [Releases](../../releases/latest).
 2. Распакуй архив в любую папку.
 3. Открой `chrome://extensions/` и включи **Режим разработчика**.
 4. Нажми **Загрузить распакованное расширение** и выбери папку, где лежит `manifest.json`.
 5. Открой или обнови вкладку `twitch.tv` или `kick.com`.
 
 Интерфейс расширения работает на русском и английском: язык переключается кнопками **rus** / **eng** под футером в попапе и в окне настроек. Состояние блокировки общее для Twitch и Kick и синхронизируется между всеми вкладками.
+
+## Благодарности
+
+- **DeepSeek V4.1 Flash 1214 Free** (OpenCode) — ИИ-ассистент: архитектура, реализация, локализация, тестирование и документация.
+
+## История изменений
+
+### v1.1
+
+- Расширение адаптировано к обновлённому дизайну чата Kick: при активной блокировке кнопка разблокировки теперь встаёт на место кнопки отправки у правого края строки ввода и больше не уезжает за экран.
+- Клик по шестерёнке (настройки чата) и другие панели/окна Kick больше не перекрываются плашкой «Чат заблокирован» — пока они открыты, оверлей и кнопка-замок скрываются. В новом дизайне Kick панель настроек чата — это немодальный `role="dialog"`, прижатый к футеру чата; теперь он определяется корректно.
+- Меню аватарки Kick больше не заставляет плашку пропадать: в новом дизайне оно открывается выше поля ввода и не пересекает его, поэтому оверлей и кнопка-замок остаются на месте. Они скрываются, только если открытое меню реально перекрывает область ввода (например, в очень низком окне). Тултипы и hover-карточки на видимость плашки не влияют.

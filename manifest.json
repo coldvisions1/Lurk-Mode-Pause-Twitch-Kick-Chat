@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lurk Mode: Pause Twitch & Kick Chat",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Self-ban on sending messages in Twitch and Kick chat. Perfect if you're tired of talking and just want to enjoy the stream in peace.",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],

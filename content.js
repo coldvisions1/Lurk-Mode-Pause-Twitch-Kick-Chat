@@ -856,7 +856,7 @@
                 <p>Pause Twitch chat</p>
               </div>
             </div>
-            <span class="version">v1.0</span>
+            <span class="version">v1.1</span>
           </header>
 
           <main class="status-card">

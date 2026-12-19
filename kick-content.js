@@ -28,7 +28,7 @@
   const NOTICE_STYLE_ID = 'chat-guard-kick-notice-style';
   const PAGE_STYLE_ID = 'chat-guard-kick-page-style';
   const BLOCKED_ROOT_CLASS = 'cg-kick-chat-guard-blocked';
-  const VERSION = '1.0';
+  const VERSION = '1.1';
   const BRAND_ICON_URL = chrome.runtime.getURL('icons/icon128.png');
 
   const ICONS = {
@@ -58,8 +58,8 @@
       *, *::before, *::after { box-sizing: border-box; }
       .is-hidden { display: none !important; }
 
-      /* Пока открыто меню аватарки Kick, не перекрываем его оверлеем и
-         кнопкой-замком. */
+      /* Пока открыто меню аватарки Kick, панель настроек чата или другое
+         всплывающее окно сайта, не перекрываем их оверлеем и кнопкой-замком. */
       .layer.cg-kick-menu-open .overlay,
       .layer.cg-kick-menu-open .toggle {
         visibility: hidden !important;
@@ -220,7 +220,7 @@
           0 2px 10px rgba(83, 252, 24, 0.4);
         animation: cg-pulse-slot 2.6s ease-in-out infinite;
       }
-      .toggle.is-send-slot .toggle-icon { width: 16px; height: 16px; }
+      .toggle.is-send-slot .toggle-icon { width: 18px; height: 18px; }
       .toggle.is-send-slot:hover {
         background: linear-gradient(180deg, #92ff68 0%, #6dff3d 48%, #53fc18 100%);
         border-color: #d6ffc2;
@@ -942,6 +942,7 @@
   let hostMounted = false;
   let settingsOpen = false;
   let kickMenuOpen = false;
+  let kickPanelOpen = false;
   let settingsRendered = false;
   let settingsBumpTimer = null;
 
@@ -1237,8 +1238,14 @@
       document.querySelectorAll('[data-radix-menu-content], [role="menu"]').forEach(add);
     } catch (_) {}
     try {
-      // Всплывающее меню профиля в новом варианте навигации — Radix Popover.
-      document.querySelectorAll('[data-radix-popper-content-wrapper]').forEach(add);
+      // Всплывающее меню профиля в новом варианте навигации — Radix Popover
+      // или Reka UI (data-scope/data-part). Тултипы и hover-карточки сюда не
+      // попадают — они не должны влиять на видимость плашки.
+      document
+        .querySelectorAll(
+          '[data-radix-popper-content-wrapper], [data-scope="popover"][data-part="content"], [data-scope="dropdown-menu"][data-part="content"]'
+        )
+        .forEach(add);
     } catch (_) {}
     return roots;
   }
@@ -1412,13 +1419,153 @@
     return el;
   }
 
-  // Открыто ли меню аватарки Kick (Radix DropdownMenu или Popover).
-  // Пока меню открыто, оверлей и кнопка-замок прячутся, чтобы не перекрывать
-  // настройки Kick.
-  function isKickMenuOpen() {
-    const injected = document.getElementById(MENU_ITEM_ID);
-    if (injected && injected.isConnected && isElementVisible(injected)) return true;
-    return findOpenKickMenuRoots().length > 0;
+  function isInPopperWrapper(el) {
+    try {
+      return !!(el.closest && el.closest('[data-reka-popper-content-wrapper], [data-radix-popper-content-wrapper], [data-floating-ui-portal]'));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // Видимое ли окно/панель Kick (не наше, не скрытое стилями и не за экраном).
+  function isVisibleKickDialog(el) {
+    if (!el || !el.isConnected) return false;
+    try {
+      if (el.closest('#' + HOST_ID) || el.closest('[inert]') || el.closest('[aria-hidden="true"]')) return false;
+    } catch (_) {}
+    if (el.getAttribute('data-state') === 'closed') return false;
+    let cs = null;
+    try {
+      cs = window.getComputedStyle(el);
+    } catch (_) {}
+    if (!cs || cs.display === 'none' || cs.visibility === 'hidden') return false;
+    if (parseFloat(cs.opacity || '1') < 0.05) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 80 || r.height < 40) return false;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (vw && (r.right <= 0 || r.left >= vw)) return false;
+    if (vh && (r.bottom <= 0 || r.top >= vh)) return false;
+    return true;
+  }
+
+  // Пересекает ли открытое меню аватарки Kick область чата (поле ввода с
+  // кнопкой-замком). В новом дизайне меню выпадает сверху и поле ввода не
+  // задевает — тогда плашку и замок не прячем. Если окно низкое и меню всё же
+  // наезжает на чат — прячем, чтобы не перекрывать пункты меню.
+  function isKickMenuCoveringChat() {
+    let roots = [];
+    try {
+      roots = findOpenKickMenuRoots();
+    } catch (_) {
+      roots = [];
+    }
+    if (!roots.length) return false;
+    let barRect = null;
+    try {
+      const bar = barEl && barEl.isConnected ? barEl : document.getElementById('chat-input-wrapper');
+      if (bar) barRect = bar.getBoundingClientRect();
+    } catch (_) {}
+    if (!barRect || barRect.width <= 0 || barRect.height <= 0) return true;
+    const zone = {
+      left: barRect.left,
+      top: barRect.top - 4,
+      right: barRect.right + 60,
+      bottom: barRect.bottom + 4,
+    };
+    for (const root of roots) {
+      if (!root || !root.isConnected) continue;
+      let cs = null;
+      try {
+        cs = window.getComputedStyle(root);
+      } catch (_) {}
+      if (!cs || cs.display === 'none' || cs.visibility === 'hidden') continue;
+      if (parseFloat(cs.opacity || '1') < 0.05) continue;
+      const r = root.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (r.left < zone.right && r.right > zone.left && r.top < zone.bottom && r.bottom > zone.top) return true;
+    }
+    return false;
+  }
+
+  // Открыта ли панель настроек чата (кнопка-шестерёнка) или другая
+  // раскрывающаяся панель Kick, которая перекрывает чат.
+  function isKickChatPanelOpen() {
+    let footerRect = null;
+    try {
+      const footer = document.getElementById('chatroom-footer');
+      if (footer) footerRect = footer.getBoundingClientRect();
+    } catch (_) {}
+
+    const overlapsFooterX = (r) => {
+      if (!footerRect) return true;
+      return r.right > footerRect.left && r.left < footerRect.right;
+    };
+
+    // Вариант 1: карточки [data-card] > [data-expanded] (правила чата и т.п.).
+    try {
+      const cards = document.querySelectorAll('[data-card]');
+      for (const card of cards) {
+        if (card.closest && card.closest('#' + HOST_ID)) continue;
+        let expanded = null;
+        try {
+          expanded = card.querySelector(':scope > [data-expanded]');
+        } catch (_) {
+          expanded = null;
+        }
+        if (!expanded || expanded.hasAttribute('inert')) continue;
+        const r = card.getBoundingClientRect();
+        if (r.width < 80 || r.height < 20) continue;
+        if (overlapsFooterX(r)) return true;
+      }
+    } catch (_) {}
+
+    // Вариант 2: панель с id="chat-settings-panel" (старый/портальный вариант).
+    try {
+      const panel = document.getElementById('chat-settings-panel');
+      if (panel && !(panel.closest && panel.closest('#' + HOST_ID))) {
+        const r = panel.getBoundingClientRect();
+        if (r.width >= 80 && r.height >= 20 && overlapsFooterX(r)) return true;
+      }
+    } catch (_) {}
+
+    // Вариант 3 (новый дизайн Kick, «next»): панель настроек чата — это
+    // role="dialog" без aria-modal, отрисованная поверх нижней части колонки
+    // чата (пересекает футер). Меню аватарки и прочие поповеры в поппер-
+    // обёртках сюда не попадают, а модальные окна обрабатываются отдельно.
+    try {
+      if (footerRect) {
+        const nodes = document.querySelectorAll('[role="dialog"], [role="alertdialog"]');
+        for (const el of nodes) {
+          if (isInPopperWrapper(el)) continue;
+          if (el.getAttribute('aria-modal') === 'true') continue;
+          if (!isVisibleKickDialog(el)) continue;
+          const r = el.getBoundingClientRect();
+          if (r.right > footerRect.left && r.left < footerRect.right && r.bottom > footerRect.top && r.top < footerRect.bottom) {
+            return true;
+          }
+        }
+      }
+    } catch (_) {}
+
+    return false;
+  }
+
+  // Открыто ли на сайте модальное окно Kick (например, вход по клику на
+  // шестерёнку или смайлы под гостем). Пока окно открыто, оверлей не должен
+  // висеть поверх его подложки.
+  function isKickModalOpen() {
+    try {
+      const nodes = document.querySelectorAll(
+        '[role="dialog"][aria-modal="true"], [role="alertdialog"][data-state="open"], [data-scope="dialog"][data-part="content"]'
+      );
+      for (const el of nodes) {
+        if (isInPopperWrapper(el)) continue;
+        if (!isVisibleKickDialog(el)) continue;
+        return true;
+      }
+    } catch (_) {}
+    return false;
   }
 
   // ---------------------------------------------------------------------------
@@ -1499,30 +1646,60 @@
     return null;
   }
 
-  // Прямоугольник кнопки отправки «Чат» (она скрыта через visibility:hidden,
-  // поэтому её место в разметке сохраняется).
+  // Прямоугольник места под кнопку-замок (вместо кнопки отправки «Чат»).
+  // В старом дизайне кнопка отправки занимает фиксированную ширину и скрыта
+  // через visibility:hidden; в новом дизайне Kick она схлопнута в w-0, пока
+  // поле пустое, но её правый край и высота по-прежнему совпадают со слотом.
   function getSendSlotRect(bar) {
+    const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    const maxRight = vw > 0 ? vw - 4 : Infinity;
     const btn = getSendButton();
     if (btn) {
       const r = btn.getBoundingClientRect();
-      if (r.width >= 20 && r.height >= 14) return r;
-    }
-    // Запасной вариант (например, в варианте «next» кнопка отправки
-    // схлопывается в w-0, пока поле пустое): место справа от шестерёнки.
-    const gear = findGearButton(bar);
-    if (gear) {
-      const gr = gear.getBoundingClientRect();
-      if (gr.width > 0 && gr.height > 0) {
-        const w = btn ? Math.round(btn.getBoundingClientRect().width) : 0;
+      if (r.height >= 14 && r.width >= 20) {
+        // Кнопка может ещё анимироваться по ширине — держим слот не уже высоты.
+        const w = Math.min(Math.max(r.width, r.height), 120);
+        const right = Math.min(r.right, maxRight);
+        if (w === r.width && right === r.right) return r;
         return {
-          left: gr.right + 8,
-          top: gr.top,
-          width: w >= 20 ? w : 44,
-          height: gr.height || 32,
-          right: gr.right + 8 + (w >= 20 ? w : 44),
-          bottom: gr.top + (gr.height || 32),
+          left: right - w,
+          top: r.top,
+          width: w,
+          height: r.height,
+          right: right,
+          bottom: r.bottom,
         };
       }
+      if (r.height >= 14) {
+        const h = Math.max(Math.round(r.height), 32);
+        const right = Math.min(Math.max(r.right, r.left), maxRight);
+        return {
+          left: right - h,
+          top: r.top,
+          width: h,
+          height: r.height,
+          right: right,
+          bottom: r.top + r.height,
+        };
+      }
+    }
+    // Запасной вариант: правый край строки ввода (по шестерёнке, которая
+    // находится вне поля ввода и не сдвигается нашим резервом).
+    const barRect = bar ? bar.getBoundingClientRect() : null;
+    const gear = findGearButton(bar);
+    const refRight = gear && gear.right > 0 ? gear.right : barRect ? barRect.right + rowReservePx : 0;
+    if (refRight > 0) {
+      const top = barRect && barRect.height >= 14 ? barRect.top : gear ? gear.top : 0;
+      const h = barRect && barRect.height >= 14 ? Math.max(Math.round(barRect.height), 32) : gear ? Math.max(Math.round(gear.height), 32) : 32;
+      const right = Math.min(refRight, maxRight);
+      return {
+        left: right - h,
+        top: top,
+        width: h,
+        height: h,
+        right: right,
+        bottom: top + h,
+      };
     }
     return null;
   }
@@ -1604,6 +1781,67 @@
     reserveApplied = key;
     try {
       el.style.setProperty('padding-right', key + 'px', 'important');
+    } catch (_) {}
+  }
+
+  // В новом дизайне Kick кнопка отправки при пустом поле схлопнута в 0px,
+  // и строка ввода занимает всю ширину. Когда блокировка включена, кнопка-
+  // замок встаёт на место кнопки отправки — резервируем ей место справа,
+  // сжимая колонку с полем ввода (как это делает сама Kick, когда в поле
+  // появляется текст и показывается кнопка отправки).
+  let rowReserveEl = null;
+  let rowReservePrev = null;
+  let rowReservePx = 0;
+
+  function restoreRowReserve() {
+    if (rowReserveEl && rowReservePrev) {
+      try {
+        if (rowReservePrev.value) {
+          rowReserveEl.style.setProperty('margin-right', rowReservePrev.value, rowReservePrev.priority || '');
+        } else {
+          rowReserveEl.style.removeProperty('margin-right');
+        }
+      } catch (_) {}
+    }
+    rowReserveEl = null;
+    rowReservePrev = null;
+    rowReservePx = 0;
+  }
+
+  function applyRowReserve(bar, slot) {
+    const parent = bar ? bar.parentElement : null;
+    const sendBtn = getSendButton();
+    const row = parent ? parent.parentElement : null;
+    // Сжимаем только ту колонку, которая является flex-соседом кнопки отправки.
+    const eligible = !!(slot && parent && row && sendBtn && row.contains(sendBtn) && !parent.contains(sendBtn));
+    if (!eligible) {
+      restoreRowReserve();
+      return;
+    }
+    if (rowReserveEl && rowReserveEl !== parent) restoreRowReserve();
+
+    const barRect = bar.getBoundingClientRect();
+    const gap = 8;
+    const targetRight = slot.left - gap;
+    // Ширина поля без учёта нашего резерва (компенсируем применённый margin).
+    const naturalRight = barRect.right + rowReservePx;
+    const needed = Math.max(0, Math.min(200, Math.round(naturalRight - targetRight)));
+    if (needed <= 0) {
+      restoreRowReserve();
+      return;
+    }
+    if (rowReserveEl !== parent) {
+      rowReserveEl = parent;
+      rowReservePrev = {
+        value: parent.style.getPropertyValue('margin-right'),
+        priority: parent.style.getPropertyPriority('margin-right'),
+      };
+      rowReservePx = 0;
+    }
+    if (rowReservePx === needed) return;
+    rowReservePx = needed;
+    try {
+      parent.style.setProperty('margin-right', needed + 'px', 'important');
     } catch (_) {}
   }
 
@@ -2244,15 +2482,29 @@
   function positionUi() {
     mountHost();
 
-    // Прячем оверлей и кнопку, пока открыто меню аватарки Kick.
-    layerEl.classList.toggle('cg-kick-menu-open', kickMenuOpen && !settingsOpen);
+    // Прячем оверлей и кнопку, пока открыто меню аватарки Kick, панель
+    // настроек чата или модальное окно сайта.
+    layerEl.classList.toggle('cg-kick-menu-open', (kickMenuOpen || kickPanelOpen) && !settingsOpen);
 
     const bar = barEl && barEl.isConnected ? barEl : null;
     refreshBarLook();
+
+    // В новом дизайне Kick кнопка отправки схлопнута, пока поле пустое.
+    // Освобождаем место под кнопку-замок до замера поля ввода, чтобы
+    // оверлей не заезжал под неё.
+    let sendSlot = null;
+    if (blocked && bar) {
+      sendSlot = getSendSlotRect(bar);
+      applyRowReserve(bar, sendSlot);
+    } else {
+      restoreRowReserve();
+    }
+
     const rect = bar ? bar.getBoundingClientRect() : null;
     const visible = rectVisible(rect);
 
     if (!visible) {
+      restoreRowReserve();
       if (uiShown || !overlay.classList.contains('is-hidden') || !toggleBtn.classList.contains('is-hidden')) {
         overlay.classList.add('is-hidden');
         toggleBtn.classList.add('is-hidden');
@@ -2292,14 +2544,15 @@
 
     if (blocked) {
       restoreEditorReserve();
-      const sendRect = getSendSlotRect(bar);
-      if (sendRect) {
-        left = Math.round(sendRect.left);
-        top = Math.round(sendRect.top);
-        width = Math.round(sendRect.width);
-        height = Math.round(sendRect.height);
+      if (sendSlot) {
+        left = Math.round(sendSlot.left);
+        top = Math.round(sendSlot.top);
+        width = Math.round(sendSlot.width);
+        height = Math.round(sendSlot.height);
         placedAtSend = true;
       }
+    } else {
+      restoreRowReserve();
     }
 
     if (!placedAtSend) {
@@ -2348,7 +2601,16 @@
     try {
       injectMenuItem();
     } catch (_) {}
-    kickMenuOpen = isKickMenuOpen();
+    try {
+      kickMenuOpen = isKickMenuCoveringChat();
+    } catch (_) {
+      kickMenuOpen = false;
+    }
+    try {
+      kickPanelOpen = isKickChatPanelOpen() || isKickModalOpen();
+    } catch (_) {
+      kickPanelOpen = false;
+    }
     markNativeNotices();
 
     let current = inputEl;
@@ -2362,6 +2624,7 @@
       lastOverlayBox = '';
       lastTogglePos = '';
       restoreEditorReserve();
+      restoreRowReserve();
     } else if (inputEl) {
       const nextBar = pickBar(inputEl);
       if (nextBar && nextBar !== barEl) {
@@ -2370,12 +2633,14 @@
         lastOverlayBox = '';
         lastTogglePos = '';
         restoreEditorReserve();
+        restoreRowReserve();
       }
     }
 
     if (!inputEl) {
       barEl = null;
       restoreEditorReserve();
+      restoreRowReserve();
     }
 
     try {
