@@ -46,7 +46,7 @@ The interface is available in **English** (default) and **Russian** — switch l
   - When the block is off — a small icon button inside the input box: purple on Twitch, to the left of the Bits/Cheer and emote buttons; green on Kick (`#53fc18`), to the left of the emote button. On Kick the input placeholder is shortened to "Send a mes..." / "Отправить соо..." and truncated with an ellipsis so the button never overlaps the text. Clicking it turns the block on.
   - When the block is on — a lock pill takes the place of the send button: on Twitch the "Chat" button (bottom right, next to the chat settings gear), on Kick the "Chat" button in the same spot. Clicking it returns to normal mode.
   On narrow input boxes the overlay label is hidden automatically.
-- **Settings in the avatar menu.** In the account dropdown menu, right after "Settings", a **"Lurk Mode settings"** item appears with a lock icon. It opens the settings window right on the page — with the same status card, "Block" / "Allow" buttons and "Anonymous chat" switch as in the popup. Twitch uses the purple theme, Kick uses a dark-green theme in Kick's brand style. On Kick both avatar-menu variants (Radix DropdownMenu and Popover in the new navigation) are supported. When the block is on, the menu item shows a red dot. The window closes via the close button, a backdrop click or `Esc`. The overlay and the lock button in the input bar hide only when they would actually cover a Kick surface: while Kick's chat-settings panel (the gear button) or another chat panel / site dialog is open, or when the avatar menu overlaps the input bar (on Twitch the avatar menu always hides them). In Kick's new design the avatar menu opens above the input, so the "Chat blocked" overlay stays visible.
+- **Settings in the avatar menu.** In the account dropdown menu, right after "Settings", a **"Lurk Mode settings"** item appears with a lock icon. It opens the settings window right on the page — with the same status card, "Block" / "Allow" buttons and "Anonymous chat" switch as in the popup. Twitch uses the purple theme, Kick uses a dark-green theme in Kick's brand style. On Kick both avatar-menu variants (Radix DropdownMenu and Popover in the new navigation) are supported. When the block is on, the menu item shows a red dot. The window closes via the close button, a backdrop click or `Esc`. The overlay and the lock button in the input bar hide whenever they would cover a menu or panel: on Twitch — while the avatar menu or the chat-settings balloon (the gear button, including nested pages like "Chat appearance") is open; on Kick — while Kick's chat-settings panel (the gear button) or another chat panel / site dialog is open, or when the avatar menu overlaps the input bar. In Kick's new design the avatar menu opens above the input, so the "Chat blocked" overlay stays visible.
 - **Local chat notice.** When the block is turned on or off, a semi-transparent line from the pseudo-user **Lurk Mode** appears in the chat feed (only you can see it) — in the same calm style as the native "Welcome to chat" message:
   - Twitch: `[Anonymous chat] Block is on — chat is connected anonymously, posting is disabled.` / `[Anonymous chat] Block is off — normal chat mode, you can post again.`
   - Kick: `[Anonymous chat] Block is on — sending messages is blocked, chat is read-only.` / `[Anonymous chat] Block is off — normal chat mode, you can post again.`
@@ -60,7 +60,7 @@ The interface is available in **English** (default) and **Russian** — switch l
 
 ## Download and install
 
-**Ready-to-install build:** [`dist/lurk-mode-v1.1.zip`](dist/lurk-mode-v1.1.zip) — or grab the latest ZIP from [Releases](../../releases/latest).
+**Ready-to-install build:** [`dist/lurk-mode-v1.2.zip`](dist/lurk-mode-v1.2.zip) — or grab the latest ZIP from [Releases](../../releases/latest).
 
 1. Download the ZIP and unpack it into any folder.
 2. Open `chrome://extensions/`.
@@ -85,9 +85,13 @@ The script checks that every file referenced by `manifest.json` is included, wri
 The same script runs in GitHub Actions (`.github/workflows/build.yml`):
 
 - every push and pull request builds the ZIP and uploads it as the `lurk-mode-extension` workflow artifact;
-- pushing a `v*` tag (for example `git tag v1.1 && git push origin v1.1`) publishes a GitHub Release with the ZIP attached.
+- pushing a `v*` tag (for example `git tag v1.2 && git push origin v1.2`) publishes a GitHub Release with the ZIP attached.
 
 ## Changelog
+
+### v1.2
+
+- Twitch: the chat-settings menu (the gear button at the bottom of chat) is no longer covered by the "Chat blocked" overlay — the overlay and the lock button hide while the chat-settings balloon is open (including nested pages such as "Chat appearance") and return as soon as it closes.
 
 ### v1.1
 
@@ -118,7 +122,7 @@ The same script runs in GitHub Actions (`.github/workflows/build.yml`):
 | `screenshots/` | Promo images and screenshots used in this README and store listings |
 | `build.ps1` | Build script: validates `manifest.json` references and packs the runtime files into `dist/lurk-mode-v<version>.zip` |
 | `.github/workflows/build.yml` | GitHub Actions: builds the ZIP artifact on push/PR and publishes a GitHub Release on `v*` tags |
-| `dist/lurk-mode-v1.1.zip` | Prebuilt extension package ready to unpack and load in Chrome |
+| `dist/lurk-mode-v1.2.zip` | Prebuilt extension package ready to unpack and load in Chrome |
 
 ## Notes
 
@@ -150,7 +154,7 @@ Lurk Mode: Пауза в чате Twitch и Kick
 
 ## Установка
 
-1. Скачай [`dist/lurk-mode-v1.1.zip`](dist/lurk-mode-v1.1.zip) или ZIP со страницы [Releases](../../releases/latest).
+1. Скачай [`dist/lurk-mode-v1.2.zip`](dist/lurk-mode-v1.2.zip) или ZIP со страницы [Releases](../../releases/latest).
 2. Распакуй архив в любую папку.
 3. Открой `chrome://extensions/` и включи **Режим разработчика**.
 4. Нажми **Загрузить распакованное расширение** и выбери папку, где лежит `manifest.json`.
@@ -159,6 +163,10 @@ Lurk Mode: Пауза в чате Twitch и Kick
 Интерфейс расширения работает на русском и английском: язык переключается кнопками **rus** / **eng** под футером в попапе и в окне настроек. Состояние блокировки общее для Twitch и Kick и синхронизируется между всеми вкладками.
 
 ## История изменений
+
+### v1.2
+
+- Twitch: меню настроек чата (кнопка-шестерёнка внизу чата) больше не перекрывается плашкой «Чат заблокирован» — пока открыт balloon настроек (включая вложенные страницы вроде «Внешний вид чата»), оверлей и кнопка-замок скрыты и возвращаются сразу после закрытия меню.
 
 ### v1.1
 

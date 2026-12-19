@@ -57,8 +57,8 @@
       *, *::before, *::after { box-sizing: border-box; }
       .is-hidden { display: none !important; }
 
-      /* Пока открыто меню аватарки (настройки Twitch), не перекрываем его
-         оверлеем и кнопкой-замком. */
+      /* Пока открыто меню аватарки или всплывающее меню настроек чата Twitch
+         (шестерёнка), не перекрываем их оверлеем и кнопкой-замком. */
       .layer.cg-menu-open .overlay,
       .layer.cg-menu-open .toggle {
         visibility: hidden !important;
@@ -856,7 +856,7 @@
                 <p>Pause Twitch chat</p>
               </div>
             </div>
-            <span class="version">v1.1</span>
+            <span class="version">v1.2</span>
           </header>
 
           <main class="status-card">
@@ -961,6 +961,7 @@
   let hostMounted = false;
   let settingsOpen = false;
   let userMenuOpen = false;
+  let chatSettingsOpen = false;
   let settingsRendered = false;
   let settingsBumpTimer = null;
 
@@ -1404,6 +1405,33 @@
         if (link.closest && link.closest('#' + MENU_ITEM_ID)) continue;
         if (!isElementVisible(link)) continue;
         if (!isUserMenuLink(link, selector)) continue;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Открыто ли всплывающее меню настроек чата Twitch (кнопка-шестерёнка).
+  // Оно рисуется поверх поля ввода: balloon с data-a-target="chat-settings-balloon"
+  // (внутри — .chat-settings__popover). Вложенные страницы настроек («Внешний
+  // вид чата» и т.п.) остаются внутри того же balloon.
+  function isChatSettingsOpen() {
+    for (const selector of ['[data-a-target="chat-settings-balloon"]', '.chat-settings__popover']) {
+      let nodes;
+      try {
+        nodes = document.querySelectorAll(selector);
+      } catch (_) {
+        continue;
+      }
+      for (const el of nodes) {
+        if (!el || !el.isConnected) continue;
+        if (el.closest && el.closest('#' + HOST_ID)) continue;
+        if (!isElementVisible(el)) continue;
+        try {
+          const cs = window.getComputedStyle(el);
+          if (!cs || cs.display === 'none' || cs.visibility === 'hidden') continue;
+          if (parseFloat(cs.opacity || '1') < 0.05) continue;
+        } catch (_) {}
         return true;
       }
     }
@@ -2098,8 +2126,9 @@
   function positionUi() {
     mountHost();
 
-    // Прячем оверлей и кнопку, пока открыто меню аватарки (настройки Twitch).
-    layerEl.classList.toggle('cg-menu-open', userMenuOpen && !settingsOpen);
+    // Прячем оверлей и кнопку, пока открыто меню аватарки или меню настроек
+    // чата (шестерёнка) Twitch.
+    layerEl.classList.toggle('cg-menu-open', (userMenuOpen || chatSettingsOpen) && !settingsOpen);
 
     const bar = barEl && barEl.isConnected ? barEl : null;
     refreshBarLook();
@@ -2201,6 +2230,11 @@
       injectMenuItem();
     } catch (_) {}
     userMenuOpen = isUserMenuOpen();
+    try {
+      chatSettingsOpen = isChatSettingsOpen();
+    } catch (_) {
+      chatSettingsOpen = false;
+    }
     markNativeNotices();
 
     let current = inputEl;

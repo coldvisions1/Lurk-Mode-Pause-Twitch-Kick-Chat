@@ -28,7 +28,7 @@
   const NOTICE_STYLE_ID = 'chat-guard-kick-notice-style';
   const PAGE_STYLE_ID = 'chat-guard-kick-page-style';
   const BLOCKED_ROOT_CLASS = 'cg-kick-chat-guard-blocked';
-  const VERSION = '1.1';
+  const VERSION = '1.2';
   const BRAND_ICON_URL = chrome.runtime.getURL('icons/icon128.png');
 
   const ICONS = {
